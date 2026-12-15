@@ -304,6 +304,12 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosSimulatorArm64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosX64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosArm64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosSimulatorArm64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosX64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosArm64/releaseFramework",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iosApp/Info.plist;
@@ -336,6 +342,12 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosSimulatorArm64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosX64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosArm64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosSimulatorArm64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosX64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosArm64/releaseFramework",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iosApp/Info.plist;
