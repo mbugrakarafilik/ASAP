@@ -61,44 +61,48 @@ kotlin {
 }
 
 afterEvaluate {
-    if (tasks.findByName("embedAndSignAppleFrameworkForXcode") == null) {
-        tasks.register("embedAndSignAppleFrameworkForXcode") {
-            notCompatibleWithConfigurationCache("Custom KMP task for Xcode framework embedding")
+    val embedTask = if (tasks.findByName("embedAndSignAppleFrameworkForXcode") != null) {
+        tasks.named("embedAndSignAppleFrameworkForXcode")
+    } else {
+        tasks.register("embedAndSignAppleFrameworkForXcode")
+    }
 
-            val sdkName = System.getenv("SDK_NAME") ?: "iphonesimulator"
-            val archs = System.getenv("ARCHS") ?: "x86_64"
-            val configName = System.getenv("CONFIGURATION") ?: "Debug"
+    embedTask.configure {
+        notCompatibleWithConfigurationCache("Custom KMP task for Xcode framework embedding")
 
-            val targetName = when {
-                sdkName.startsWith("iphoneos") -> "iosArm64"
-                archs.contains("arm64") && sdkName.contains("simulator") -> "iosSimulatorArm64"
-                else -> "iosX64"
-            }
+        val sdkName = System.getenv("SDK_NAME") ?: "iphonesimulator"
+        val archs = System.getenv("ARCHS") ?: "x86_64"
+        val configName = System.getenv("CONFIGURATION") ?: "Debug"
 
-            val framework = kotlin.targets
-                .filterIsInstance<KotlinNativeTarget>()
-                .filter { it.name.equals(targetName, ignoreCase = true) }
-                .flatMap { it.binaries }
-                .filterIsInstance<Framework>()
-                .firstOrNull { it.buildType.name.equals(configName, ignoreCase = true) }
+        val targetName = when {
+            sdkName.startsWith("iphoneos") -> "iosArm64"
+            archs.contains("arm64") && sdkName.contains("simulator") -> "iosSimulatorArm64"
+            else -> "iosX64"
+        }
 
-            if (framework != null) {
-                dependsOn(framework.linkTaskProvider)
-                doLast {
-                    val outputFile = framework.outputFile
-                    val builtProductsDir = System.getenv("BUILT_PRODUCTS_DIR")
-                        ?: System.getenv("CONFIGURATION_BUILD_DIR")
-                        ?: System.getenv("TARGET_BUILD_DIR")
+        val framework = kotlin.targets
+            .filterIsInstance<KotlinNativeTarget>()
+            .filter { it.name.equals(targetName, ignoreCase = true) }
+            .flatMap { it.binaries }
+            .filterIsInstance<Framework>()
+            .firstOrNull { it.buildType.name.equals(configName, ignoreCase = true) }
 
-                    if (builtProductsDir != null && outputFile.exists()) {
-                        val destDir = File(builtProductsDir)
-                        destDir.mkdirs()
-                        val targetFile = File(destDir, outputFile.name)
-                        if (targetFile.exists()) {
-                            targetFile.deleteRecursively()
-                        }
-                        outputFile.copyRecursively(targetFile, overwrite = true)
+        if (framework != null) {
+            dependsOn(framework.linkTaskProvider)
+            doLast {
+                val outputFile = framework.outputFile
+                val builtProductsDir = System.getenv("BUILT_PRODUCTS_DIR")
+                    ?: System.getenv("CONFIGURATION_BUILD_DIR")
+                    ?: System.getenv("TARGET_BUILD_DIR")
+
+                if (builtProductsDir != null && outputFile.exists()) {
+                    val destDir = File(builtProductsDir)
+                    destDir.mkdirs()
+                    val targetFile = File(destDir, outputFile.name)
+                    if (targetFile.exists()) {
+                        targetFile.deleteRecursively()
                     }
+                    outputFile.copyRecursively(targetFile, overwrite = true)
                 }
             }
         }
