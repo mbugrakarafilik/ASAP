@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.Framework
 import java.io.File
 
 plugins {
@@ -21,11 +22,7 @@ kotlin {
     }
     android {
         namespace = "com.asap.app.sharedlogic"
-        compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
-        }
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
@@ -59,38 +56,46 @@ kotlin {
     }
 }
 
-tasks.register("packForXcode", Sync::class) {
-    val mode = System.getenv("CONFIGURATION") ?: "DEBUG"
-    val sdkName = System.getenv("SDK_NAME") ?: "iphonesimulator"
-    val archs = System.getenv("ARCHS") ?: "x86_64"
+afterEvaluate {
+    if (tasks.findByName("embedAndSignAppleFrameworkForXcode") == null) {
+        tasks.register("embedAndSignAppleFrameworkForXcode") {
+            notCompatibleWithConfigurationCache("Custom KMP task for Xcode framework embedding")
 
-    val targetName = when {
-        sdkName.startsWith("iphoneos") -> "iosArm64"
-        archs.contains("arm64") && sdkName.contains("simulator") -> "iosSimulatorArm64"
-        else -> "iosX64"
-    }
+            val sdkName = System.getenv("SDK_NAME") ?: "iphonesimulator"
+            val archs = System.getenv("ARCHS") ?: "x86_64"
+            val configName = System.getenv("CONFIGURATION") ?: "Debug"
 
-    val target = kotlin.targets.getByName<KotlinNativeTarget>(targetName)
-    val framework = target.binaries.getFramework(mode)
+            val targetName = when {
+                sdkName.startsWith("iphoneos") -> "iosArm64"
+                archs.contains("arm64") && sdkName.contains("simulator") -> "iosSimulatorArm64"
+                else -> "iosX64"
+            }
 
-    dependsOn(framework.linkTaskProvider)
-    inputs.property("mode", mode)
-    inputs.property("target", targetName)
+            val framework = kotlin.targets
+                .filterIsInstance<KotlinNativeTarget>()
+                .filter { it.name.equals(targetName, ignoreCase = true) }
+                .flatMap { it.binaries }
+                .filterIsInstance<Framework>()
+                .firstOrNull { it.buildType.name.equals(configName, ignoreCase = true) }
 
-    from({ framework.outputDirectory })
-    into(File(layout.buildDirectory.asFile.get(), "xcode-frameworks"))
-}
+            if (framework != null) {
+                dependsOn(framework.linkTaskProvider)
+                doLast {
+                    val outputFile = framework.outputFile
+                    val builtProductsDir = System.getenv("BUILT_PRODUCTS_DIR")
+                        ?: System.getenv("CONFIGURATION_BUILD_DIR")
+                        ?: System.getenv("TARGET_BUILD_DIR")
 
-tasks.named("embedAndSignAppleFrameworkForXcode") {
-    dependsOn("packForXcode")
-    doLast {
-        val builtProductsDir = System.getenv("BUILT_PRODUCTS_DIR")
-        if (builtProductsDir != null) {
-            val sourceDir = File(layout.buildDirectory.asFile.get(), "xcode-frameworks/SharedLogic.framework")
-            if (sourceDir.exists()) {
-                val destDir = File(builtProductsDir)
-                destDir.mkdirs()
-                sourceDir.copyRecursively(File(destDir, "SharedLogic.framework"), overwrite = true)
+                    if (builtProductsDir != null && outputFile.exists()) {
+                        val destDir = File(builtProductsDir)
+                        destDir.mkdirs()
+                        val targetFile = File(destDir, outputFile.name)
+                        if (targetFile.exists()) {
+                            targetFile.deleteRecursively()
+                        }
+                        outputFile.copyRecursively(targetFile, overwrite = true)
+                    }
+                }
             }
         }
     }
