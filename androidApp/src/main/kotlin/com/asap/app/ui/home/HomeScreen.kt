@@ -1,5 +1,9 @@
 package com.asap.app.ui.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,13 +17,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.MinorCrash
@@ -31,9 +37,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +52,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+enum class HomeCategory {
+    MAIN,
+    SERVICE
+}
 
 data class AsapModuleItem(
     val id: String,
@@ -58,7 +74,9 @@ fun HomeScreen(
     onLogoutClick: () -> Unit = {},
     onModuleClick: (String) -> Unit = {}
 ) {
-    val modules = listOf(
+    var currentCategory by remember { mutableStateOf(HomeCategory.MAIN) }
+
+    val mainModules = listOf(
         AsapModuleItem(
             id = "new_vehicles",
             title = "Yeni Araç",
@@ -93,13 +111,32 @@ fun HomeScreen(
         )
     )
 
+    val serviceSubModules = listOf(
+        AsapModuleItem(
+            id = "work_order_list",
+            title = "İş Emri Listesi",
+            subtitle = "Aktif iş emirleri & servis takibi",
+            icon = Icons.AutoMirrored.Filled.Assignment,
+            containerColor = Color(0xFFEFF6FF),
+            iconColor = Color(0xFF2563EB)
+        ),
+        AsapModuleItem(
+            id = "sub_work_order_list",
+            title = "Alt İş Emri Listesi",
+            subtitle = "İş emrine bağlı detay alt görevler",
+            icon = Icons.AutoMirrored.Filled.ListAlt,
+            containerColor = Color(0xFFE0F2FE),
+            iconColor = Color(0xFF0284C7)
+        )
+    )
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Column {
                         Text(
-                            text = "ASAP Otomotiv",
+                            text = if (currentCategory == HomeCategory.SERVICE) "Servis Modülü" else "ASAP Otomotiv",
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
@@ -108,6 +145,16 @@ fun HomeScreen(
                             fontSize = 12.sp,
                             color = Color(0xFF94A3B8)
                         )
+                    }
+                },
+                navigationIcon = {
+                    if (currentCategory != HomeCategory.MAIN) {
+                        IconButton(onClick = { currentCategory = HomeCategory.MAIN }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Tüm Modüller"
+                            )
+                        }
                     }
                 },
                 actions = {
@@ -121,6 +168,7 @@ fun HomeScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color(0xFF1E293B),
                     titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White,
                     actionIconContentColor = Color.White
                 )
             )
@@ -150,33 +198,79 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Otomotiv Sektörünün Çözüm Ortağı",
+                        text = if (currentCategory == HomeCategory.SERVICE) "Servis & Atölye Yönetimi" else "Otomotiv Sektörünün Çözüm Ortağı",
                         fontSize = 14.sp,
                         color = Color(0xFFE2E8F0)
                     )
                 }
             }
 
-            Text(
-                text = "Modüller",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF0F172A),
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            // 4 Module Cards Grid (2x2)
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                contentPadding = PaddingValues(bottom = 16.dp)
+            // Header Row with Back Option if Sub-Category
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                items(modules, key = { it.id }) { module ->
-                    ModuleGridCard(
-                        module = module,
-                        onClick = { onModuleClick(module.id) }
-                    )
+                Text(
+                    text = if (currentCategory == HomeCategory.SERVICE) "Servis Alt İşlemleri" else "Modüller",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF0F172A)
+                )
+
+                if (currentCategory == HomeCategory.SERVICE) {
+                    TextButton(onClick = { currentCategory = HomeCategory.MAIN }) {
+                        Text("← Tüm Modüller", color = Color(0xFF2563EB), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // Dynamic Content Animation (Main 4 modules vs Service 2 sub-modules)
+            AnimatedContent(
+                targetState = currentCategory,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "CategoryTransition"
+            ) { targetCategory ->
+                when (targetCategory) {
+                    HomeCategory.MAIN -> {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                            contentPadding = PaddingValues(bottom = 16.dp)
+                        ) {
+                            items(mainModules, key = { it.id }) { module ->
+                                ModuleGridCard(
+                                    module = module,
+                                    onClick = {
+                                        if (module.id == "service") {
+                                            currentCategory = HomeCategory.SERVICE
+                                        } else {
+                                            onModuleClick(module.id)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    HomeCategory.SERVICE -> {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                            contentPadding = PaddingValues(bottom = 16.dp)
+                        ) {
+                            items(serviceSubModules, key = { it.id }) { module ->
+                                ModuleGridCard(
+                                    module = module,
+                                    onClick = { onModuleClick(module.id) }
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

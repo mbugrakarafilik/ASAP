@@ -1,6 +1,11 @@
 import SwiftUI
 import SharedLogic
 
+enum HomeCategorySwift {
+    case main
+    case service
+}
+
 struct AsapModuleItemSwift: Identifiable {
     let id: String
     let title: String
@@ -11,10 +16,11 @@ struct AsapModuleItemSwift: Identifiable {
 
 struct ContentView: View {
     @State private var username: String = "mbk"
+    @State private var currentCategory: HomeCategorySwift = .main
     @State private var selectedModuleAlert: String? = nil
     @State private var showGreetingAlert = false
 
-    let modules: [AsapModuleItemSwift] = [
+    let mainModules: [AsapModuleItemSwift] = [
         AsapModuleItemSwift(
             id: "new_vehicles",
             title: "Yeni Araç",
@@ -45,10 +51,36 @@ struct ContentView: View {
         )
     ]
 
+    let serviceSubModules: [AsapModuleItemSwift] = [
+        AsapModuleItemSwift(
+            id: "work_order_list",
+            title = "İş Emri Listesi",
+            subtitle = "Aktif iş emirleri & servis takibi",
+            iconName: "doc.text.fill",
+            color: .blue
+        ),
+        AsapModuleItemSwift(
+            id: "sub_work_order_list",
+            title = "Alt İş Emri Listesi",
+            subtitle = "İş emrine bağlı detay alt görevler",
+            iconName: "doc.on.doc.fill",
+            color: .cyan
+        )
+    ]
+
     let columns = [
         GridItem(.flexible(), spacing: 14),
         GridItem(.flexible(), spacing: 14)
     ]
+
+    var displayedModules: [AsapModuleItemSwift] {
+        switch currentCategory {
+        case .main:
+            return mainModules
+        case .service:
+            return serviceSubModules
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -65,7 +97,7 @@ struct ContentView: View {
                                 .fontWeight(.black)
                                 .foregroundColor(Color(red: 1.0, green: 0.75, blue: 0.0))
 
-                            Text("Otomotiv Sektörünün Çözüm Ortağı")
+                            Text(currentCategory == .service ? "Servis & Atölye Yönetimi" : "Otomotiv Sektörünün Çözüm Ortağı")
                                 .font(.subheadline)
                                 .foregroundColor(.white.opacity(0.9))
                         }
@@ -75,17 +107,43 @@ struct ContentView: View {
                         .cornerRadius(20)
                         .shadow(color: .black.opacity(0.1), radius: 6, x: 0, y: 3)
 
-                        // Title
-                        Text("Modüller")
-                            .font(.title3)
-                            .bold()
-                            .foregroundColor(.primary)
+                        // Title & Back Button Row
+                        HStack {
+                            Text(currentCategory == .service ? "Servis Alt İşlemleri" : "Modüller")
+                                .font(.title3)
+                                .bold()
+                                .foregroundColor(.primary)
 
-                        // 4 Module Grid (2x2)
-                        LazyVGrid(columns: columns, spacing: 14) {
-                            ForEach(modules) { module in
+                            Spacer()
+
+                            if currentCategory == .service {
                                 Button(action: {
-                                    selectedModuleAlert = module.title
+                                    withAnimation(.easeInOut) {
+                                        currentCategory = .main
+                                    }
+                                }) {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "chevron.left")
+                                        Text("Tüm Modüller")
+                                    }
+                                    .font(.subheadline)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.blue)
+                                }
+                            }
+                        }
+
+                        // Module Grid (2x2)
+                        LazyVGrid(columns: columns, spacing: 14) {
+                            ForEach(displayedModules) { module in
+                                Button(action: {
+                                    if module.id == "service" {
+                                        withAnimation(.easeInOut) {
+                                            currentCategory = .service
+                                        }
+                                    } else {
+                                        selectedModuleAlert = module.title
+                                    }
                                 }) {
                                     VStack(alignment: .leading, spacing: 12) {
                                         ZStack {
@@ -124,8 +182,19 @@ struct ContentView: View {
                     .padding(16)
                 }
             }
-            .navigationTitle("ASAP Otomotiv")
+            .navigationTitle(currentCategory == .service ? "Servis Modülü" : "ASAP Otomotiv")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    if currentCategory != .main {
+                        Button(action: {
+                            withAnimation(.easeInOut) {
+                                currentCategory = .main
+                            }
+                        }) {
+                            Image(systemName: "arrow.left")
+                        }
+                    }
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
                         showGreetingAlert = true
