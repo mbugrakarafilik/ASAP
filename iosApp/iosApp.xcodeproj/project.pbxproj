@@ -152,7 +152,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\nexport FRAMEWORKS_FOLDER_PATH=\"${FRAMEWORKS_FOLDER_PATH:-ASAP.app/Frameworks}\"\ncd \"$SRCROOT/..\"\n./gradlew :sharedUI:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\nexport FRAMEWORKS_FOLDER_PATH=\"${FRAMEWORKS_FOLDER_PATH:-ASAP.app/Frameworks}\"\ncd \"$SRCROOT/..\"\n./gradlew :sharedLogic:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -303,13 +303,12 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)",
-					"$(SRCROOT)/../sharedUI/build/xcode-frameworks",
-					"$(SRCROOT)/../sharedUI/build/bin/iosX64/debugFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosSimulatorArm64/debugFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosArm64/debugFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosX64/releaseFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosSimulatorArm64/releaseFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosArm64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosX64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosSimulatorArm64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosArm64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosX64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosSimulatorArm64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosArm64/releaseFramework",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iosApp/Info.plist;
@@ -341,13 +340,12 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)",
-					"$(SRCROOT)/../sharedUI/build/xcode-frameworks",
-					"$(SRCROOT)/../sharedUI/build/bin/iosX64/debugFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosSimulatorArm64/debugFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosArm64/debugFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosX64/releaseFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosSimulatorArm64/releaseFramework",
-					"$(SRCROOT)/../sharedUI/build/bin/iosArm64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosX64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosSimulatorArm64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosArm64/debugFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosX64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosSimulatorArm64/releaseFramework",
+					"$(SRCROOT)/../sharedLogic/build/bin/iosArm64/releaseFramework",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iosApp/Info.plist;
