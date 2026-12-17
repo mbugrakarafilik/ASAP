@@ -37,8 +37,8 @@ class MainActivity : ComponentActivity() {
                     "home" -> {
                         HomeScreen(
                             username = "mbk",
-                            onVehicleClick = { id ->
-                                Toast.makeText(context, "Seçilen araç ID: $id", Toast.LENGTH_SHORT).show()
+                            onModuleClick = { moduleId ->
+                                Toast.makeText(context, "Seçilen modül: $moduleId", Toast.LENGTH_SHORT).show()
                             },
                             onLogoutClick = {
                                 currentScreen = "login"

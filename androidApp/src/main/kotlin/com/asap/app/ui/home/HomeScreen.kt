@@ -14,47 +14,84 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.MinorCrash
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.asap.app.features.vehicles.VehicleItem
-import com.asap.app.features.vehicles.VehicleViewModel
+
+data class AsapModuleItem(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val containerColor: Color,
+    val iconColor: Color
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     username: String = "mbk",
     onLogoutClick: () -> Unit = {},
-    onVehicleClick: (String) -> Unit = {},
-    viewModel: VehicleViewModel = remember { VehicleViewModel() }
+    onModuleClick: (String) -> Unit = {}
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val modules = listOf(
+        AsapModuleItem(
+            id = "new_vehicles",
+            title = "Yeni Araç",
+            subtitle = "Sıfır km araç satış & stok yönetimi",
+            icon = Icons.Default.DirectionsCar,
+            containerColor = Color(0xFFEFF6FF),
+            iconColor = Color(0xFF2563EB)
+        ),
+        AsapModuleItem(
+            id = "used_vehicles",
+            title = "Kullanılmış Araç",
+            subtitle = "İkinci el eksper & alım-satım",
+            icon = Icons.Default.MinorCrash,
+            containerColor = Color(0xFFFFF7ED),
+            iconColor = Color(0xFFEA580C)
+        ),
+        AsapModuleItem(
+            id = "service",
+            title = "Servis",
+            subtitle = "Periyodik bakım, onarım & randevu",
+            icon = Icons.Default.Build,
+            containerColor = Color(0xFFF0FDF4),
+            iconColor = Color(0xFF16A34A)
+        ),
+        AsapModuleItem(
+            id = "parts",
+            title = "Yedek Parça",
+            subtitle = "Orijinal yedek parça & aksesuar",
+            icon = Icons.Default.Settings,
+            containerColor = Color(0xFFFAF5FF),
+            iconColor = Color(0xFF9333EA)
+        )
+    )
 
     Scaffold(
         topBar = {
@@ -94,52 +131,51 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .background(Color(0xFFF8FAFC))
+                .padding(16.dp)
         ) {
-            // Search Input Bar
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::onSearchQueryChanged,
+            // Hero / Brand Card
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                placeholder = { Text("Marka veya model ara...") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = Color(0xFF64748B)
+                    .padding(bottom = 20.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = "ASAP DELTA",
+                        fontWeight = FontWeight.Black,
+                        fontSize = 22.sp,
+                        color = Color(0xFFFFBF00)
                     )
-                },
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedBorderColor = Color(0xFF3B82F6),
-                    unfocusedBorderColor = Color(0xFFCBD5E1)
-                ),
-                singleLine = true
-            )
-
-            val filteredVehicles = remember(uiState.vehicles, uiState.searchQuery) {
-                if (uiState.searchQuery.isBlank()) {
-                    uiState.vehicles
-                } else {
-                    uiState.vehicles.filter {
-                        it.brand.contains(uiState.searchQuery, ignoreCase = true) ||
-                                it.model.contains(uiState.searchQuery, ignoreCase = true)
-                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Otomotiv Sektörünün Çözüm Ortağı",
+                        fontSize = 14.sp,
+                        color = Color(0xFFE2E8F0)
+                    )
                 }
             }
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            Text(
+                text = "Modüller",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF0F172A),
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+
+            // 4 Module Cards Grid (2x2)
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                items(filteredVehicles, key = { it.id }) { vehicle ->
-                    VehicleCardItem(
-                        vehicle = vehicle,
-                        onClick = { onVehicleClick(vehicle.id) }
+                items(modules, key = { it.id }) { module ->
+                    ModuleGridCard(
+                        module = module,
+                        onClick = { onModuleClick(module.id) }
                     )
                 }
             }
@@ -148,84 +184,52 @@ fun HomeScreen(
 }
 
 @Composable
-private fun VehicleCardItem(
-    vehicle: VehicleItem,
+private fun ModuleGridCard(
+    module: AsapModuleItem,
     onClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .height(160.dp)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .background(Color(0xFFEFF6FF), shape = RoundedCornerShape(12.dp)),
+                    .size(48.dp)
+                    .background(module.containerColor, shape = RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.DirectionsCar,
+                    imageVector = module.icon,
                     contentDescription = null,
-                    tint = Color(0xFF2563EB),
-                    modifier = Modifier.size(28.dp)
+                    tint = module.iconColor,
+                    modifier = Modifier.size(26.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
+            Column {
                 Text(
-                    text = "${vehicle.brand} ${vehicle.model}",
+                    text = module.title,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     color = Color(0xFF0F172A)
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "Yıl: ${vehicle.year}",
-                    fontSize = 14.sp,
-                    color = Color(0xFF64748B)
-                )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = vehicle.price,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 16.sp,
-                    color = Color(0xFF2563EB)
-                )
-            }
-
-            // Status Badge
-            val badgeBg = when (vehicle.status) {
-                "Stokta" -> Color(0xFFDCFCE7)
-                "Rezerve" -> Color(0xFFFEF3C7)
-                else -> Color(0xFFF1F5F9)
-            }
-            val badgeText = when (vehicle.status) {
-                "Stokta" -> Color(0xFF166534)
-                "Rezerve" -> Color(0xFF92400E)
-                else -> Color(0xFF475569)
-            }
-
-            Surface(
-                color = badgeBg,
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Text(
-                    text = vehicle.status,
-                    color = badgeText,
-                    fontWeight = FontWeight.SemiBold,
+                    text = module.subtitle,
                     fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    color = Color(0xFF64748B),
+                    lineHeight = 15.sp
                 )
             }
         }

@@ -1,29 +1,54 @@
 import SwiftUI
 import SharedLogic
 
+struct AsapModuleItemSwift: Identifiable {
+    let id: String
+    let title: String
+    let subtitle: String
+    let iconName: String
+    let color: Color
+}
+
 struct ContentView: View {
-    @State private var searchQuery: String = ""
+    @State private var username: String = "mbk"
+    @State private var selectedModuleAlert: String? = nil
     @State private var showGreetingAlert = false
 
-    // Sample vehicles data powered by shared logic models
-    let vehicles: [VehicleItemSwift] = [
-        VehicleItemSwift(id: "1", brand: "BMW", model: "X5 xDrive30d", year: 2023, price: "₺4.850.000", status: "Stokta"),
-        VehicleItemSwift(id: "2", brand: "Mercedes-Benz", model: "C 200 AMG", year: 2022, price: "₺3.250.000", status: "Stokta"),
-        VehicleItemSwift(id: "3", brand: "Audi", model: "A6 Sedan 40 TDI", year: 2024, price: "₺5.100.000", status: "Rezerve"),
-        VehicleItemSwift(id: "4", brand: "Volkswagen", model: "Passat Variant", year:  2021, price: "₺2.150.000", status: "Satıldı"),
-        VehicleItemSwift(id: "5", brand: "Ford", model: "Kuga 1.5 EcoBoost", year: 2023, price: "₺1.950.000", status: "Stokta")
+    let modules: [AsapModuleItemSwift] = [
+        AsapModuleItemSwift(
+            id: "new_vehicles",
+            title: "Yeni Araç",
+            subtitle: "Sıfır km araç satış & stok yönetimi",
+            iconName: "car.fill",
+            color: .blue
+        ),
+        AsapModuleItemSwift(
+            id: "used_vehicles",
+            title = "Kullanılmış Araç",
+            subtitle = "İkinci el eksper & alım-satım",
+            iconName: "car.2.fill",
+            color: .orange
+        ),
+        AsapModuleItemSwift(
+            id: "service",
+            title = "Servis",
+            subtitle = "Periyodik bakım, onarım & randevu",
+            iconName: "wrench.and.screwdriver.fill",
+            color: .green
+        ),
+        AsapModuleItemSwift(
+            id: "parts",
+            title = "Yedek Parça",
+            subtitle = "Orijinal yedek parça & aksesuar",
+            iconName: "gearshape.2.fill",
+            color: .purple
+        )
     ]
 
-    var filteredVehicles: [VehicleItemSwift] {
-        if searchQuery.isEmpty {
-            return vehicles
-        } else {
-            return vehicles.filter {
-                $0.brand.localizedCaseInsensitiveContains(searchQuery) ||
-                $0.model.localizedCaseInsensitiveContains(searchQuery)
-            }
-        }
-    }
+    let columns = [
+        GridItem(.flexible(), spacing: 14),
+        GridItem(.flexible(), spacing: 14)
+    ]
 
     var body: some View {
         NavigationStack {
@@ -31,66 +56,75 @@ struct ContentView: View {
                 Color(uiColor: .systemGroupedBackground)
                     .ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    // Search Bar
-                    HStack {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundColor(.gray)
-                        TextField("Marka veya model ara...", text: $searchQuery)
-                            .foregroundColor(.primary)
-                    }
-                    .padding(12)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground))
-                    .cornerRadius(12)
-                    .padding(.horizontal)
-                    .padding(.top, 12)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        // Hero / Brand Banner
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("ASAP DELTA")
+                                .font(.title)
+                                .fontWeight(.black)
+                                .foregroundColor(Color(red: 1.0, green: 0.75, blue: 0.0))
 
-                    // Vehicle List
-                    List(filteredVehicles) { vehicle in
-                        HStack(spacing: 16) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color.blue.opacity(0.12))
-                                    .frame(width: 50, height: 50)
-                                Image(systemName: "car.fill")
-                                    .foregroundColor(.blue)
-                                    .font(.title3)
-                            }
-
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("\(vehicle.brand) \(vehicle.model)")
-                                    .font(.headline)
-                                    .bold()
-                                    .foregroundColor(.primary)
-                                Text("Yıl: \(String(vehicle.year))")
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                                Text(vehicle.price)
-                                    .font(.subheadline)
-                                    .bold()
-                                    .foregroundColor(.blue)
-                            }
-
-                            Spacer()
-
-                            // Status Badge
-                            Text(vehicle.status)
-                                .font(.caption)
-                                .bold()
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 4)
-                                .background(vehicle.statusColor.opacity(0.15))
-                                .foregroundColor(vehicle.statusColor)
-                                .cornerRadius(12)
+                            Text("Otomotiv Sektörünün Çözüm Ortağı")
+                                .font(.subheadline)
+                                .foregroundColor(.white.opacity(0.9))
                         }
-                        .padding(.vertical, 4)
-                        .listRowBackground(Color(uiColor: .secondarySystemGroupedBackground))
+                        .padding(20)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(red: 0.12, green: 0.16, blue: 0.23))
+                        .cornerRadius(20)
+                        .shadow(color: .black.opacity(0.1), radius: 6, x: 0, y: 3)
+
+                        // Title
+                        Text("Modüller")
+                            .font(.title3)
+                            .bold()
+                            .foregroundColor(.primary)
+
+                        // 4 Module Grid (2x2)
+                        LazyVGrid(columns: columns, spacing: 14) {
+                            ForEach(modules) { module in
+                                Button(action: {
+                                    selectedModuleAlert = module.title
+                                }) {
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 14)
+                                                .fill(module.color.opacity(0.12))
+                                                .frame(width: 48, height: 48)
+
+                                            Image(systemName: module.iconName)
+                                                .font(.title3)
+                                                .foregroundColor(module.color)
+                                        }
+
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(module.title)
+                                                .font(.headline)
+                                                .bold()
+                                                .foregroundColor(.primary)
+
+                                            Text(module.subtitle)
+                                                .font(.caption)
+                                                .foregroundColor(.secondary)
+                                                .multilineTextAlignment(.leading)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .padding(16)
+                                    .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+                                    .background(Color(uiColor: .secondarySystemGroupedBackground))
+                                    .cornerRadius(20)
+                                    .shadow(color: .black.opacity(0.04), radius: 4, x: 0, y: 2)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                     }
-                    .listStyle(.insetGrouped)
-                    .scrollContentBackground(.hidden)
+                    .padding(16)
                 }
             }
-            .navigationTitle("ASAP Araç Stok Kataloğu")
+            .navigationTitle("ASAP Otomotiv")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
@@ -100,28 +134,19 @@ struct ContentView: View {
                     }
                 }
             }
+            .alert("Modül Seçildi", isPresented: Binding(
+                get: { selectedModuleAlert != nil },
+                set: { if !$0 { selectedModuleAlert = nil } }
+            )) {
+                Button("Tamam", role: .cancel) { }
+            } message: {
+                Text("Seçilen modül: \(selectedModuleAlert ?? "")")
+            }
             .alert("KMP SharedLogic Bilgisi", isPresented: $showGreetingAlert) {
                 Button("Tamam", role: .cancel) { }
             } message: {
                 Text(Greeting().greet())
             }
-        }
-    }
-}
-
-struct VehicleItemSwift: Identifiable {
-    let id: String
-    let brand: String
-    let model: String
-    let year: Int
-    let price: String
-    let status: String
-
-    var statusColor: Color {
-        switch status {
-        case "Stokta": return .green
-        case "Rezerve": return .orange
-        default: return .gray
         }
     }
 }
