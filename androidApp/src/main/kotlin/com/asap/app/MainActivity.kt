@@ -1,13 +1,20 @@
 package com.asap.app
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.asap.app.ui.login.LoginScreen
+import com.asap.app.ui.screens.SharedVehicleListScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,7 +23,28 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                LoginScreen()
+                var currentScreen by remember { mutableStateOf("login") }
+                val context = LocalContext.current
+
+                when (currentScreen) {
+                    "login" -> {
+                        LoginScreen(
+                            onLoginSuccess = {
+                                currentScreen = "vehicles"
+                            }
+                        )
+                    }
+                    "vehicles" -> {
+                        SharedVehicleListScreen(
+                            onVehicleClick = { id ->
+                                Toast.makeText(context, "Seçilen araç ID: $id", Toast.LENGTH_SHORT).show()
+                            },
+                            onBackClick = {
+                                currentScreen = "login"
+                            }
+                        )
+                    }
+                }
             }
         }
     }
