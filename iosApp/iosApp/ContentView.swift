@@ -10,7 +10,7 @@ struct ContentView: View {
         VehicleItemSwift(id: "1", brand: "BMW", model: "X5 xDrive30d", year: 2023, price: "₺4.850.000", status: "Stokta"),
         VehicleItemSwift(id: "2", brand: "Mercedes-Benz", model: "C 200 AMG", year: 2022, price: "₺3.250.000", status: "Stokta"),
         VehicleItemSwift(id: "3", brand: "Audi", model: "A6 Sedan 40 TDI", year: 2024, price: "₺5.100.000", status: "Rezerve"),
-        VehicleItemSwift(id: "4", brand: "Volkswagen", model: "Passat Variant", 2021, price: "₺2.150.000", status: "Satıldı"),
+        VehicleItemSwift(id: "4", brand: "Volkswagen", model: "Passat Variant", year:  2021, price: "₺2.150.000", status: "Satıldı"),
         VehicleItemSwift(id: "5", brand: "Ford", model: "Kuga 1.5 EcoBoost", year: 2023, price: "₺1.950.000", status: "Stokta")
     ]
 

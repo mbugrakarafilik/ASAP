@@ -45,7 +45,7 @@ class LoginViewModel {
 
         scope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            delay(1500) // Simulate network call to .NET Core Web API
+            delay(1000) // Simulate network call to .NET Core Web API
             _uiState.update { it.copy(isLoading = false, isLoggedIn = true) }
         }
     }
