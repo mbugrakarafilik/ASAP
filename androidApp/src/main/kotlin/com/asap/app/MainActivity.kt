@@ -13,8 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import com.asap.app.ui.home.HomeScreen
 import com.asap.app.ui.login.LoginScreen
-import com.asap.app.ui.screens.SharedVehicleListScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,16 +30,17 @@ class MainActivity : ComponentActivity() {
                     "login" -> {
                         LoginScreen(
                             onLoginSuccess = {
-                                currentScreen = "vehicles"
+                                currentScreen = "home"
                             }
                         )
                     }
-                    "vehicles" -> {
-                        SharedVehicleListScreen(
+                    "home" -> {
+                        HomeScreen(
+                            username = "mbk",
                             onVehicleClick = { id ->
                                 Toast.makeText(context, "Seçilen araç ID: $id", Toast.LENGTH_SHORT).show()
                             },
-                            onBackClick = {
+                            onLogoutClick = {
                                 currentScreen = "login"
                             }
                         )
