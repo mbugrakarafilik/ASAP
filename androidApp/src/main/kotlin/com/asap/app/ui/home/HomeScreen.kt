@@ -1,5 +1,6 @@
 package com.asap.app.ui.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,10 +53,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.asap.app.ui.home.HomeCategory.*
 
 enum class HomeCategory {
     MAIN,
-    SERVICE
+    SERVICE,
+    WORKORDERLIST,
 }
 
 data class AsapModuleItem(
@@ -74,7 +77,12 @@ fun HomeScreen(
     onLogoutClick: () -> Unit = {},
     onModuleClick: (String) -> Unit = {}
 ) {
-    var currentCategory by remember { mutableStateOf(HomeCategory.MAIN) }
+    var currentCategory by remember { mutableStateOf(MAIN) }
+
+    // Intercept system back button when inside a sub-category
+    BackHandler(enabled = currentCategory != MAIN) {
+        currentCategory = MAIN
+    }
 
     val mainModules = listOf(
         AsapModuleItem(
@@ -118,7 +126,7 @@ fun HomeScreen(
             subtitle = "Aktif iş emirleri & servis takibi",
             icon = Icons.AutoMirrored.Filled.Assignment,
             containerColor = Color(0xFFEFF6FF),
-            iconColor = Color(0xFF2563EB)
+            iconColor = Color(0xFF2563EB),
         ),
         AsapModuleItem(
             id = "sub_work_order_list",
@@ -136,7 +144,7 @@ fun HomeScreen(
                 title = {
                     Column {
                         Text(
-                            text = if (currentCategory == HomeCategory.SERVICE) "Servis Modülü" else "ASAP Otomotiv",
+                            text = if (currentCategory == SERVICE) "Servis Modülü" else "ASAP Otomotiv",
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
@@ -148,8 +156,8 @@ fun HomeScreen(
                     }
                 },
                 navigationIcon = {
-                    if (currentCategory != HomeCategory.MAIN) {
-                        IconButton(onClick = { currentCategory = HomeCategory.MAIN }) {
+                    if (currentCategory != MAIN) {
+                        IconButton(onClick = { currentCategory = MAIN }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Tüm Modüller"
@@ -198,7 +206,7 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = if (currentCategory == HomeCategory.SERVICE) "Servis & Atölye Yönetimi" else "Otomotiv Sektörünün Çözüm Ortağı",
+                        text = if (currentCategory == SERVICE) "Servis & Atölye Yönetimi" else "Otomotiv Sektörünün Çözüm Ortağı",
                         fontSize = 14.sp,
                         color = Color(0xFFE2E8F0)
                     )
@@ -214,14 +222,14 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (currentCategory == HomeCategory.SERVICE) "Servis Alt İşlemleri" else "Modüller",
+                    text = if (currentCategory == SERVICE) "Servis Alt İşlemleri" else "Modüller",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF0F172A)
                 )
 
-                if (currentCategory == HomeCategory.SERVICE) {
-                    TextButton(onClick = { currentCategory = HomeCategory.MAIN }) {
+                if (currentCategory != MAIN) {
+                    TextButton(onClick = { currentCategory = MAIN }) {
                         Text("← Tüm Modüller", color = Color(0xFF2563EB), fontWeight = FontWeight.Bold)
                     }
                 }
@@ -234,7 +242,7 @@ fun HomeScreen(
                 label = "CategoryTransition"
             ) { targetCategory ->
                 when (targetCategory) {
-                    HomeCategory.MAIN -> {
+                    MAIN -> {
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -246,7 +254,7 @@ fun HomeScreen(
                                     module = module,
                                     onClick = {
                                         if (module.id == "service") {
-                                            currentCategory = HomeCategory.SERVICE
+                                            currentCategory = SERVICE
                                         } else {
                                             onModuleClick(module.id)
                                         }
@@ -256,7 +264,23 @@ fun HomeScreen(
                         }
                     }
 
-                    HomeCategory.SERVICE -> {
+                    SERVICE -> {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                            contentPadding = PaddingValues(bottom = 16.dp)
+                        ) {
+                            items(serviceSubModules, key = { it.id }) { module ->
+                                ModuleGridCard(
+                                    module = module,
+                                    onClick = { onModuleClick(module.id) }
+                                )
+                            }
+                        }
+                    }
+
+                    WORKORDERLIST -> {
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
