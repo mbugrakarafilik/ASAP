@@ -30,22 +30,22 @@ struct ContentView: View {
         ),
         AsapModuleItemSwift(
             id: "used_vehicles",
-            title = "Kullanılmış Araç",
-            subtitle = "İkinci el eksper & alım-satım",
+            title: "Kullanılmış Araç",
+            subtitle: "İkinci el eksper & alım-satım",
             iconName: "car.2.fill",
             color: .orange
         ),
         AsapModuleItemSwift(
             id: "service",
-            title = "Servis",
-            subtitle = "Periyodik bakım, onarım & randevu",
+            title: "Servis",
+            subtitle: "Periyodik bakım, onarım & randevu",
             iconName: "wrench.and.screwdriver.fill",
             color: .green
         ),
         AsapModuleItemSwift(
             id: "parts",
-            title = "Yedek Parça",
-            subtitle = "Orijinal yedek parça & aksesuar",
+            title: "Yedek Parça",
+            subtitle: "Orijinal yedek parça & aksesuar",
             iconName: "gearshape.2.fill",
             color: .purple
         )
@@ -54,15 +54,15 @@ struct ContentView: View {
     let serviceSubModules: [AsapModuleItemSwift] = [
         AsapModuleItemSwift(
             id: "work_order_list",
-            title = "İş Emri Listesi",
-            subtitle = "Aktif iş emirleri & servis takibi",
+            title: "İş Emri Listesi",
+            subtitle: "Aktif iş emirleri & servis takibi",
             iconName: "doc.text.fill",
             color: .blue
         ),
         AsapModuleItemSwift(
             id: "sub_work_order_list",
-            title = "Alt İş Emri Listesi",
-            subtitle = "İş emrine bağlı detay alt görevler",
+            title: "Alt İş Emri Listesi",
+            subtitle: "İş emrine bağlı detay alt görevler",
             iconName: "doc.on.doc.fill",
             color: .cyan
         )
